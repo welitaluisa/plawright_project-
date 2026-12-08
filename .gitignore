@@ -1,0 +1,10 @@
+# Playwright
+node_modules/
+/Common/TestData.js
+.cursor/
+.playwright-mcp/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
