@@ -1,0 +1,46 @@
+name: Playwright Tests
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+    - name: Install dependencies
+      run: npm ci
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps chromium
+    - name: Prepare login test data
+      env:
+        LOGIN_EMAIL: ${{ secrets.LOGIN_EMAIL }}
+        LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
+      run: |
+        if [ -z "$LOGIN_EMAIL" ] || [ -z "$LOGIN_PASSWORD" ]; then
+          echo "::error::Configure LOGIN_EMAIL and LOGIN_PASSWORD as repository Actions secrets."
+          exit 1
+        fi
+        node <<'NODE'
+        const fs = require('node:fs');
+        const TestData = {
+          login: {
+            validEmail: process.env.LOGIN_EMAIL,
+            validPassword: process.env.LOGIN_PASSWORD,
+          },
+        };
+        fs.writeFileSync(
+          'Common/TestData.js',
+          `module.exports = ${JSON.stringify({ TestData })};\n`,
+          { mode: 0o600 },
+        );
+        NODE
+    - name: Run Playwright tests
+      run: npx playwright test --trace off

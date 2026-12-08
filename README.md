@@ -25,3 +25,9 @@ Run the test:
 ```powershell
 npm test
 ```
+
+## GitHub Actions
+
+For the workflow to run the login test, add `LOGIN_EMAIL` and `LOGIN_PASSWORD`
+as repository Actions secrets. The workflow uses them to create a temporary
+`Common/TestData.js` on the runner; credentials are not committed.
